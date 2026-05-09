@@ -1,0 +1,115 @@
+﻿@page
+@model TaskManagerMVP.Pages.IndexModel
+
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="utf-8" />
+    <title>Gerenciador de Tarefas MVP</title>
+
+    <style>
+            body {
+                font-family: Arial, sans-serif;
+                background-color: #f3f3f3;
+                padding: 30px;
+            }
+
+            .container {
+                max-width: 700px;
+                margin: auto;
+                background-color: white;
+                padding: 25px;
+                border-radius: 10px;
+            }
+
+            h1 {
+                text-align: center;
+            }
+
+            form {
+                margin-bottom: 15px;
+            }
+
+            input[type="text"] {
+                width: 75%;
+                padding: 10px;
+            }
+
+            button {
+                padding: 10px 15px;
+                cursor: pointer;
+            }
+
+            .tarefa {
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+                background-color: #eee;
+                padding: 10px;
+                margin-top: 10px;
+                border-radius: 6px;
+            }
+
+            .concluida {
+                text-decoration: line-through;
+                color: green;
+            }
+
+            .mensagem {
+                color: blue;
+                margin-bottom: 15px;
+            }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <h1>Gerenciador de Tarefas</h1>
+
+        @if (!string.IsNullOrEmpty(Model.Mensagem))
+        {
+            <p class="mensagem">@Model.Mensagem</p>
+        }
+
+        <form method="post" asp-page-handler="Adicionar">
+            @Html.AntiForgeryToken()
+
+            <input type="text" asp-for="NovaDescricao" placeholder="Digite uma nova tarefa" />
+            <button type="submit">Adicionar</button>
+        </form>
+
+        <h2>Lista de Tarefas</h2>
+
+        @if (Model.Tarefas.Count == 0)
+        {
+            <p>Nenhuma tarefa cadastrada.</p>
+        }
+        else
+        {
+            @foreach (var tarefa in Model.Tarefas)
+            {
+                <div class="tarefa">
+                    <span class="@(tarefa.Concluida ? "concluida" : "")">
+                        @tarefa.Descricao
+                    </span>
+
+                    <div>
+                        @if (!tarefa.Concluida)
+                        {
+                            <form method="post" asp-page-handler="Concluir" asp-route-id="@tarefa.Id" style="display:inline;">
+                                @Html.AntiForgeryToken()
+                                <button type="submit">Concluir</button>
+                            </form>
+                        }
+
+                        <form method="post" asp-page-handler="Remover" asp-route-id="@tarefa.Id" style="display:inline;">
+                            @Html.AntiForgeryToken()
+                            <button type="submit">Remover</button>
+                        </form>
+                    </div>
+                </div>
+            }
+        }
+    </div>
+</body>
+</html>
